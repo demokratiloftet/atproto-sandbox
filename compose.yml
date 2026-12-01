@@ -1,8 +1,8 @@
-name: loftet-isolated-sandbox
+name: atproto-isolated-sandbox
 services:
   atproto:
     build: .
-    image: loftet-isolated-sandbox-atproto
+    image: atproto-isolated-sandbox
     init: true
     read_only: true
     cap_drop: [ALL]
@@ -20,7 +20,7 @@ services:
       retries: 20
     restart: "no"
   gateway:
-    image: loftet-isolated-sandbox-atproto
+    image: atproto-isolated-sandbox
     command: [gateway]
     init: true
     read_only: true
