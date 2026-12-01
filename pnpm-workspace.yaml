@@ -18,7 +18,7 @@ overrides:
   undici: '6.29.1'
   qs: '6.16.1'
   follow-redirects: '1.16.2'
-  glob: '14.0.2'
+  glob: '14.0.6'
   minimatch: '11.0.1'
   '@opentelemetry/propagator-jaeger': '2.12.0'
   '@opentelemetry/instrumentation-cassandra-driver': '0.66.0'
