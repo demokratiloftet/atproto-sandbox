@@ -25,7 +25,7 @@ if (process.argv[2] === "network") {
   assert(!container.Mounts.some((m) => m.Destination.includes("docker.sock")));
   if (process.argv[2] === "backend") {
     assert.deepEqual(Object.keys(container.NetworkSettings.Networks), [
-      "loftet-isolated-sandbox_isolated",
+      "atproto-isolated-sandbox_isolated",
     ]);
     assert.equal(
       Object.keys(container.HostConfig.PortBindings ?? {}).length,

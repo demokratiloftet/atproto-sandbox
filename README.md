@@ -1,4 +1,4 @@
-# local-sandbox
+# atproto-sandbox
 
 Run a disposable **AT Protocol PDS and local PLC identity directory** on your laptop.
 Use it to experiment with records and build apps with synthetic accounts.
@@ -11,8 +11,8 @@ Install **Docker with Compose**, **Git**, **Node.js 24.17.0** (see `.node-versio
 and **pnpm 11.8.0**. Start Docker, then run:
 
 ```sh
-git clone https://github.com/demokratiloftet/local-sandbox.git
-cd local-sandbox
+git clone https://github.com/demokratiloftet/atproto-sandbox.git
+cd atproto-sandbox
 pnpm install --frozen-lockfile
 pnpm run build
 pnpm run up
@@ -38,8 +38,8 @@ scenarios in fixture code. Do not store real personal data or account credential
 
 ## Connect an app
 
-Use your own app or the [app-protospace starter](https://github.com/demokratiloftet/app-protospace).
-The starter's [PDS guide](https://github.com/demokratiloftet/app-protospace/blob/main/docs/integrations.md#run-the-local-sandbox-instead)
+Use your own app or the [atproto-starter](https://github.com/demokratiloftet/atproto-starter).
+The starter's [PDS guide](https://github.com/demokratiloftet/atproto-starter#connecting-to-a-pds)
 explains the complete flow. In the starter's `.env`, set:
 
 ```dotenv
