@@ -1,5 +1,6 @@
 allowBuilds:
   better-sqlite3: true
+  core-js: false
   protobufjs: true
   sharp: true
 # GHSA-mrhx-c7xc-m3w5: zod memory DoS on oversized constrained collections.
