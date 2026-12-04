@@ -33,8 +33,9 @@ export async function rpc(
   if (!response.ok) throw new Error(JSON.stringify(result));
   return object.parse(result);
 }
-export async function login(handle = "organiser.test") {
-  if (!["organiser.test", "issuer.test"].includes(handle))
+const seededHandles = ["alice.test", "bob.test", "carol.test"];
+export async function login(handle = "alice.test") {
+  if (!seededHandles.includes(handle))
     throw new Error("Only seeded sandbox accounts allowed");
   return sessionSchema.parse(
     await rpc("com.atproto.server.createSession", {
@@ -46,7 +47,7 @@ export async function login(handle = "organiser.test") {
 export async function list() {
   return recordsSchema.parse(
     await rpc(
-      `com.atproto.repo.listRecords?repo=organiser.test&collection=${collection}`,
+      `com.atproto.repo.listRecords?repo=alice.test&collection=${collection}`,
     ),
   );
 }
