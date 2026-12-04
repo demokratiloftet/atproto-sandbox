@@ -18,7 +18,10 @@ const network = await TestNetworkNoAppView.create({
 });
 
 const accounts = [];
-for (const handle of ["organiser.test", "issuer.test"]) {
+// Three generic test accounts. AT Protocol has no notion of roles at the
+// protocol layer, so these are just plain DIDs with handles; the test
+// decides which account plays which part (member, outsider, issuer, etc.).
+for (const handle of ["alice.test", "bob.test", "carol.test"]) {
   const agent = network.pds.getAgent();
   const response = await agent.createAccount({
     handle,

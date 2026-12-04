@@ -28,8 +28,11 @@ Leave the sandbox running while you work on your app.
 | PDS API                | http://127.0.0.1:2583 |
 | PLC identity directory | http://127.0.0.1:2582 |
 
-Two accounts are created automatically: `organiser.test` and `issuer.test`.
-Both use the disposable fixture password **`local-sandbox-only`**.
+Three accounts are created automatically: `alice.test`, `bob.test` and
+`carol.test`. All use the disposable fixture password **`local-sandbox-only`**.
+AT Protocol has no notion of roles at the protocol layer; these are plain
+accounts, and the test decides which plays which part (member, outsider,
+attestation issuer, etc.).
 This is an API development environment; it does not include a social app,
 Bluesky feed or AppView. Runtime services do not connect to the public network.
 
@@ -44,7 +47,7 @@ explains the complete flow. In the starter's `.env`, set:
 
 ```dotenv
 PDS_URL=http://127.0.0.1:2583
-PDS_IDENTIFIER=organiser.test
+PDS_IDENTIFIER=alice.test
 PDS_APP_PASSWORD=local-sandbox-only
 ```
 
