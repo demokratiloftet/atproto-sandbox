@@ -4,10 +4,15 @@ import net from "node:net";
 // ingress network only to host 127.0.0.1 (see compose.yml ports). Binding to
 // 127.0.0.1 inside the container would make the Docker port proxy unable to
 // reach us. The real loopback boundary is enforced by the host port binding.
-for (const port of [2582, 2583]) {
+// `groups` forwards to the group host instead (compose.yml's `groups` profile).
+const routes =
+  process.argv[2] === "groups"
+    ? [{ host: "172.30.83.10", port: 2600 }]
+    : [2582, 2583].map((port) => ({ host: "172.30.83.2", port }));
+for (const { host, port } of routes) {
   net
     .createServer((client) => {
-      const upstream = net.connect({ host: "172.30.83.2", port });
+      const upstream = net.connect({ host, port });
       const close = () => {
         client.destroy();
         upstream.destroy();
@@ -21,5 +26,7 @@ for (const port of [2582, 2583]) {
     .listen(port, "0.0.0.0");
 }
 console.log(
-  "Loopback-host ingress gateway; only sandbox PDS/PLC upstreams allowed",
+  `Loopback-host ingress gateway; only ${routes
+    .map(({ host, port }) => `${host}:${port}`)
+    .join(", ")} allowed`,
 );

@@ -10,7 +10,10 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "up": "docker compose up -d --build --wait",
-    "down": "docker compose down",
+    "up:groups": "docker compose --profile groups up -d --build --wait",
+    "down": "docker compose --profile groups down",
+    "seed:groups": "node dist/groups.js",
+    "preseed:groups": "pnpm run build",
     "logs": "docker compose logs --tail=50 -f atproto",
     "verify": "./verify.sh",
     "test": "node dist/smoke-test.js",
