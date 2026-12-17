@@ -4,8 +4,7 @@ import net from "node:net";
 
 // Groups name the group host as http://localhost:2600, and the PDS asks it
 // before taking a record in a group's space. Here that address leads to the
-// group host of the opt-in `groups` profile, and nowhere else. Without that
-// profile, nothing answers there.
+// sandbox's group host, and nowhere else.
 net
   .createServer((client) => {
     const upstream = net.connect({ host: "172.30.83.10", port: 2600 });

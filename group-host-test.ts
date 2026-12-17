@@ -1,4 +1,4 @@
-// Runs inside the group host's container (the opt-in `groups` profile),
+// Runs inside the group host's container,
 // piped to its node by verify.sh: the image is group-host's own, so this
 // file isn't in it. Checks that the host reaches the sandbox's PDS and PLC
 // and nothing outside, and runs with no capabilities.

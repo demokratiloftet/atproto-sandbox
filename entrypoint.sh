@@ -15,7 +15,7 @@ done
 iptables -I OUTPUT 1 -d 127.0.0.11 -j REJECT
 # Docker Desktop does not publish ports on an internal-only network. A fixed
 # TCP gateway handles ingress; its only non-loopback outbound target is this PDS.
-# The group gateway (the opt-in `groups` profile) reaches only the group host.
+# The group gateway reaches only the group host.
 args=
 if [ "${1:-}" = gateway ]; then
   iptables -A OUTPUT -d 172.30.83.2 -p tcp -m multiport --dports 2582,2583 -j ACCEPT
@@ -28,8 +28,8 @@ elif [ "${1:-}" = group-gateway ]; then
   program=/sandbox/dist/gateway.js
   args=groups
 else
-  # The PDS reaches the group host (the opt-in `groups` profile) through its
-  # own loopback forwarder on 2600 (server.ts), and only that.
+  # The PDS reaches the group host through its own loopback forwarder on 2600
+  # (server.ts), and only that.
   for firewall in iptables ip6tables; do
     "$firewall" -A OUTPUT -o lo -p tcp --dport 2600 -j ACCEPT
   done

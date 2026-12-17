@@ -1,4 +1,4 @@
-// Seeds the opt-in group host (`pnpm run up:groups`) with one group:
+// Seeds the group host with one group, as the last step of `pnpm run up`:
 // riders.groups.test, run by alice.test, with bob.test as a member and
 // carol.test outside it. Safe to run again: it skips what already exists.
 // Spaces an app needs (a message board, say) are the app's to make.

@@ -12,16 +12,12 @@ docker inspect "$backend" | node dist/topology-test.js backend
 container=$(docker compose ps -q gateway)
 docker inspect "$container" | node dist/topology-test.js gateway
 docker network inspect atproto-isolated-sandbox_isolated | node dist/topology-test.js network
-# The opt-in `groups` profile (pnpm run up:groups), only when it's running.
-if [ -n "$(docker compose --profile groups ps -q group-host)" ]; then
-  docker compose --profile groups exec -T group-host node --input-type=module < dist/group-host-test.js
-  docker compose --profile groups exec -T --user node group-gateway node /sandbox/dist/isolation-test.js groups
-  docker compose exec -T --user node atproto node -e "fetch('http://127.0.0.1:2600/xrpc/_health').then(r=>{if(!r.ok)process.exit(1);console.log('PASS PDS reaches the group host through its loopback')},()=>process.exit(1))"
-  node -e "fetch('http://127.0.0.1:2600/xrpc/_health').then(r=>{if(!r.ok)process.exit(1);console.log('PASS group host reachable on host loopback')},()=>process.exit(1))"
-  host=$(docker compose --profile groups ps -q group-host)
-  docker inspect "$host" | node dist/topology-test.js backend
-  groupgateway=$(docker compose --profile groups ps -q group-gateway)
-  docker inspect "$groupgateway" | node dist/topology-test.js gateway
-else
-  echo "SKIP groups profile not running"
-fi
+# The group host and its gateway.
+docker compose exec -T group-host node --input-type=module < dist/group-host-test.js
+docker compose exec -T --user node group-gateway node /sandbox/dist/isolation-test.js groups
+docker compose exec -T --user node atproto node -e "fetch('http://127.0.0.1:2600/xrpc/_health').then(r=>{if(!r.ok)process.exit(1);console.log('PASS PDS reaches the group host through its loopback')},()=>process.exit(1))"
+node -e "fetch('http://127.0.0.1:2600/xrpc/_health').then(r=>{if(!r.ok)process.exit(1);console.log('PASS group host reachable on host loopback')},()=>process.exit(1))"
+host=$(docker compose ps -q group-host)
+docker inspect "$host" | node dist/topology-test.js backend
+groupgateway=$(docker compose ps -q group-gateway)
+docker inspect "$groupgateway" | node dist/topology-test.js gateway

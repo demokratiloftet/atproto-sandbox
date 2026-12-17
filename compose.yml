@@ -40,11 +40,9 @@ services:
       timeout: 3s
       retries: 10
     restart: "no"
-  # Opt-in (`pnpm run up:groups`): an Atmosphere Groups host on the same
-  # internal network, so the sandbox's accounts can run groups. Without the
-  # `groups` profile, nothing below starts.
+  # An Atmosphere Groups host on the same internal network, so the sandbox's
+  # accounts can run groups.
   group-host:
-    profiles: [groups]
     image: ghcr.io/bluesky-social/group-host:0.15.0@sha256:1478298fcb0614a7a98805a3eb3b9a4e3aa1c42bf127dcef65b2d0c11c24cd11
     read_only: true
     cap_drop: [ALL]
@@ -79,7 +77,6 @@ services:
       retries: 20
     restart: "no"
   group-gateway:
-    profiles: [groups]
     image: atproto-isolated-sandbox
     command: [group-gateway]
     init: true
