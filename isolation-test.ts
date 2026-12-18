@@ -16,8 +16,19 @@ function reachable(host: string, port: number) {
     socket.once("timeout", () => done(false));
   });
 }
-assert(await reachable("127.0.0.1", 2583), "Local PDS must work");
-assert(await reachable("127.0.0.1", 2582), "Local PLC must work");
+// `groups`: the group gateway, which reaches only the group host.
+const groups = process.argv[2] === "groups";
+if (groups) {
+  assert(await reachable("127.0.0.1", 2600), "Local group host must work");
+  assert.equal(
+    await reachable("172.30.83.2", 2583),
+    false,
+    "Group gateway must not reach the PDS",
+  );
+} else {
+  assert(await reachable("127.0.0.1", 2583), "Local PDS must work");
+  assert(await reachable("127.0.0.1", 2582), "Local PLC must work");
+}
 for (const [host, port] of [
   ["1.1.1.1", 443],
   ["8.8.8.8", 53],
@@ -62,4 +73,6 @@ for (const pid of (await readdir("/proc")).filter((p) => /^\d+$/.test(p))) {
   }
 }
 assert(checkedApp, "Must find capability-free application process");
-console.log("PASS unprivileged test process; local PDS and PLC reachable");
+console.log(
+  `PASS unprivileged test process; local ${groups ? "group host" : "PDS and PLC"} reachable`,
+);

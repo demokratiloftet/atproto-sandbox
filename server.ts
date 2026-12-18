@@ -1,5 +1,18 @@
 import { TestNetworkNoAppView } from "@atproto/dev-env";
 import { writeFile } from "node:fs/promises";
+import net from "node:net";
+
+// Groups name the group host as http://localhost:2600, and the PDS asks it
+// before taking a record in a group's space. Here that address leads to the
+// sandbox's group host, and nowhere else.
+net
+  .createServer((client) => {
+    const upstream = net.connect({ host: "172.30.83.10", port: 2600 });
+    client.on("error", () => upstream.destroy());
+    upstream.on("error", () => client.destroy());
+    client.pipe(upstream).pipe(client);
+  })
+  .listen(2600, "127.0.0.1");
 
 const network = await TestNetworkNoAppView.create({
   plc: { port: 2582 },

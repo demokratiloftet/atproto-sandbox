@@ -27,6 +27,7 @@ Leave the sandbox running while you work on your app.
 | ---------------------- | --------------------- |
 | PDS API                | http://127.0.0.1:2583 |
 | PLC identity directory | http://127.0.0.1:2582 |
+| Group host             | http://127.0.0.1:2600 |
 
 Three accounts are created automatically: `alice.test`, `bob.test` and
 `carol.test`. All use the disposable fixture password **`local-sandbox-only`**.
@@ -68,6 +69,27 @@ node dist/sandbox.js list
 The `post` command leaves its test record in the fixture until you delete it or
 restart. The verification script removes the record it creates.
 
+## Groups
+
+For apps that use [Atmosphere Groups](https://github.com/bluesky-social/group-host),
+the sandbox also runs a group host, next to the PDS and with the same accounts.
+`pnpm run up` starts the official `ghcr.io/bluesky-social/group-host` image
+(0.15.0, pinned by digest) on the sandbox's internal network, and a second
+gateway that forwards only to it. Groups get handles under `.groups.test`, and
+any sandbox account may start one.
+
+As its last step, `pnpm run up` makes one group, `riders.groups.test`, run by
+`alice.test`, with `bob.test` as a member and `carol.test` outside it
+(`groups.ts`). It skips what already exists, so running `up` again is safe.
+Spaces an app needs inside the group, such as a message board, are the app's to
+make. Like the accounts, groups are discarded when the sandbox restarts, and
+`up` makes the group again. It gets a new DID each time, so look it up by its
+handle.
+
+An app reaches the group host at `http://localhost:2600`, the address groups'
+DID documents name. Inside the sandbox, the PDS reaches it at that address too:
+the PDS asks the group host before it takes a record in a group's space.
+
 ## Stop, inspect and troubleshoot
 
 From the sandbox directory:
@@ -79,7 +101,7 @@ pnpm run down
 ```
 
 `pnpm run down` stops only this project's containers and removes its networks.
-It discards fixture data. Check ports 2582 and 2583 are free before starting;
+It discards fixture data. Check ports 2582, 2583 and 2600 are free before starting;
 do not stop another person's environment or publish the sandbox on a LAN/public
 address to resolve a conflict. If verification fails, inspect its first failing
 check and Docker logs before relying on the environment's isolation.
@@ -89,7 +111,11 @@ check and Docker logs before relying on the environment's isolation.
 - Host ports bind only to `127.0.0.1`. The PDS/PLC container has no published ports
   and sits on an internal Docker network.
 - A fixed TCP gateway forwards only to the sandbox's PDS and PLC. It is not a
-  general proxy and does not forward DNS.
+  general proxy and does not forward DNS. A second gateway forwards only to the
+  group host.
+- The group host sits on the same internal network, with no published ports, a
+  read-only root and no capabilities. It reaches the PDS and PLC and nothing
+  outside. The PDS may reach the group host on port 2600 and nothing else new.
 - IPv4/IPv6 firewall rules block new outbound connections, including Docker DNS.
   Startup fails if the rules cannot be installed. Processes then run as an
   unprivileged user with all capabilities removed.
@@ -124,7 +150,8 @@ pnpm run verify
 CI starts a fresh sandbox and runs the same checks. `verify.sh` tests outbound
 IPv4/IPv6 and DNS blocking in both containers, unprivileged processes, a real
 record's create/read/delete flow, local DID resolution, and Docker network/mount/
-port restrictions. Source and checks are TypeScript; containers run compiled
+port restrictions. It checks the group host and its gateway the same way, and
+that the PDS and the host machine reach the group host. Source and checks are TypeScript; containers run compiled
 JavaScript from `dist/`.
 
 | File                                    | Purpose                                       |
@@ -132,8 +159,10 @@ JavaScript from `dist/`.
 | `server.ts`                             | Start the PDS/PLC and create fixture accounts |
 | `gateway.ts`                            | Fixed TCP forwarding to the local services    |
 | `sandbox.ts`                            | Local CLI and record helpers                  |
+| `groups.ts`                             | Seed a group on the group host                |
 | `smoke-test.ts`                         | Record and identity checks                    |
 | `isolation-test.ts`, `topology-test.ts` | Network, privilege and container checks       |
+| `group-host-test.ts`                    | The same checks inside the group host         |
 | `verify.sh`                             | Run the verification suite                    |
 | `entrypoint.sh`                         | Install firewall rules and drop privileges    |
 | `compose.yml`, `Dockerfile`             | Container definitions and build               |

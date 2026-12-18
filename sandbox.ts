@@ -34,13 +34,15 @@ export async function rpc(
   return object.parse(result);
 }
 const seededHandles = ["alice.test", "bob.test", "carol.test"];
+/** The seeded accounts' disposable fixture password. */
+export const password = "local-sandbox-only";
 export async function login(handle = "alice.test") {
   if (!seededHandles.includes(handle))
     throw new Error("Only seeded sandbox accounts allowed");
   return sessionSchema.parse(
     await rpc("com.atproto.server.createSession", {
       identifier: handle,
-      password: "local-sandbox-only",
+      password,
     }),
   );
 }
